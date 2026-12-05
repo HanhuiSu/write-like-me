@@ -27,13 +27,13 @@ GENERIC = [
     r'hf' + r'_[A-Za-z0-9]{30,}',
 ]
 # Your own user names, host names, IPs and emails: one regex per line in this
-# git-ignored file (or PERSONAL_VOICE_PRIVATE_PATTERNS, separated by newlines).
+# git-ignored file (or WRITE_LIKE_ME_PRIVATE_PATTERNS, separated by newlines).
 # Never put them in this script: it is published.
 PRIVATE_FILE = ROOT / '.release-private-patterns'
 
 
 def personal_patterns():
-    lines = os.environ.get('PERSONAL_VOICE_PRIVATE_PATTERNS', '').splitlines()
+    lines = os.environ.get('WRITE_LIKE_ME_PRIVATE_PATTERNS', '').splitlines()
     if PRIVATE_FILE.exists():
         lines += PRIVATE_FILE.read_text(encoding='utf-8').splitlines()
     patterns = [l.strip() for l in lines if l.strip() and not l.lstrip().startswith('#')]
@@ -88,7 +88,7 @@ def main():
 
         with tarfile.open(args.archive, 'w:gz') as tar:
             for p in files:
-                tar.add(p, arcname='personal-voice/' + str(p.relative_to(ROOT)), filter=public_metadata)
+                tar.add(p, arcname='write-like-me/' + str(p.relative_to(ROOT)), filter=public_metadata)
     print(
         json.dumps(
             {

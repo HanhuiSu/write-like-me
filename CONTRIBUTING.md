@@ -13,7 +13,7 @@ Before contributing:
 
 ```bash
 PYTHONPATH=src python -m unittest discover -s tests -v
-node --check src/personal_voice/web/app.js
+node --check src/write_like_me/web/app.js
 python scripts/release_check.py
 ```
 

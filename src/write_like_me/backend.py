@@ -144,7 +144,7 @@ class Backend:
         stream = io.BytesIO()
         with tarfile.open(fileobj=stream, mode='w:gz') as tar:
             for p in sorted(PACKAGE.glob('*.py')):
-                tar.add(p, arcname='src/personal_voice/' + p.name)
+                tar.add(p, arcname='src/write_like_me/' + p.name)
             for name in (
                 'config.json',
                 'train.messages.jsonl',
@@ -183,7 +183,7 @@ with tarfile.open(fileobj=io.BytesIO(sys.stdin.buffer.read()),mode='r:gz') as ta
             parts = [
                 self.python,
                 '-m',
-                'personal_voice.trainer',
+                'write_like_me.trainer',
                 action,
                 '--bundle',
                 self.remote_run + '/bundle',
@@ -199,7 +199,7 @@ with tarfile.open(fileobj=io.BytesIO(sys.stdin.buffer.read()),mode='r:gz') as ta
                 + shlex.join(parts)
             )
             return self.ssh + [script], None
-        parts = [self.python, '-m', 'personal_voice.trainer', action, '--bundle', str(self.run / 'bundle')]
+        parts = [self.python, '-m', 'write_like_me.trainer', action, '--bundle', str(self.run / 'bundle')]
         if resume:
             parts.append('--resume')
         env = os.environ.copy()
@@ -221,7 +221,7 @@ with tarfile.open(fileobj=io.BytesIO(sys.stdin.buffer.read()),mode='r:gz') as ta
         parts = [
             self.python,
             '-m',
-            'personal_voice.trainer',
+            'write_like_me.trainer',
             action,
             '--bundle',
             self.remote_run + '/bundle',

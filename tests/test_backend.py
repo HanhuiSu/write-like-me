@@ -9,7 +9,7 @@ import json
 import subprocess
 import sys
 import time
-from personal_voice.backend import Backend, JOB_START, JOB_POLL
+from write_like_me.backend import Backend, JOB_START, JOB_POLL
 
 
 def local_remote(code, *args, timeout=60):
@@ -49,7 +49,7 @@ class BackendTest(unittest.TestCase):
             with tarfile.open(fileobj=io.BytesIO(b.source_archive()), mode='r:gz') as tar:
                 names = tar.getnames()
             self.assertNotIn('private.txt', names)
-            self.assertTrue(all(n.startswith(('src/personal_voice/', 'bundle/')) for n in names))
+            self.assertTrue(all(n.startswith(('src/write_like_me/', 'bundle/')) for n in names))
 
     def test_remote_directory_follows_frozen_config(self):
         with tempfile.TemporaryDirectory() as td:

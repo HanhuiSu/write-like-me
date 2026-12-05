@@ -1,4 +1,4 @@
-# Personal Voice — repository instructions
+# Write Like Me — repository instructions
 
 Read `docs/RUN_WITH_AGENT.md` before working on a user corpus. (Claude Code loads
 this file through `CLAUDE.md`.) This repository is
@@ -36,7 +36,7 @@ an Agent-guided rewrite-SFT workflow, not a chatbot conversation dataset builder
 
 CPU core uses Python's standard library; GPU imports stay lazy/in subprocesses.
 Run `PYTHONPATH=src python -m unittest discover -s tests -v` and
-`node --check src/personal_voice/web/app.js` after relevant changes.
+`node --check src/write_like_me/web/app.js` after relevant changes.
 Use a temporary workspace. Never load fixtures into a user's feedback database.
 Run `python scripts/release_check.py` before preparing a public archive.
 Original model/data/application directories outside this repository are read-only

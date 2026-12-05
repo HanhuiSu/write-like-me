@@ -1,4 +1,4 @@
-# Personal Voice — English quickstart
+# Write Like Me — English quickstart
 
 An Agent-guided workflow: your words → minimal cleaning → neutral AI input paired
 with your original expression → semantic review → LoRA fine-tuning → comparisons
@@ -26,16 +26,16 @@ Claude Code users: `CLAUDE.md` imports `AGENTS.md` automatically.
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e .
-personal-voice init --workspace workspaces/my-voice
+write-like-me init --workspace workspaces/my-voice
 # Edit voice.toml and sources.json: ownership and local/SSH GPU configuration.
-personal-voice doctor --workspace workspaces/my-voice --gpu
-personal-voice run --workspace workspaces/my-voice
+write-like-me doctor --workspace workspaces/my-voice --gpu
+write-like-me run --workspace workspaces/my-voice
 # Agent: read each batch, write real per-record answers and accept them.
-personal-voice accept --workspace workspaces/my-voice --batch BATCH.json --response RESPONSE.jsonl
-personal-voice next --workspace workspaces/my-voice
+write-like-me accept --workspace workspaces/my-voice --batch BATCH.json --response RESPONSE.jsonl
+write-like-me next --workspace workspaces/my-voice
 # Once all Agent stages are complete:
-personal-voice run --workspace workspaces/my-voice --train
-personal-voice serve --workspace workspaces/my-voice
+write-like-me run --workspace workspaces/my-voice --train
+write-like-me serve --workspace workspaces/my-voice
 ```
 
 `awaiting_agent` is an intermediate state, not completion. Existing decisions are

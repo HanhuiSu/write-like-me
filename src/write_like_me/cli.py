@@ -16,7 +16,7 @@ def main(argv=None):
         if hasattr(stream, 'reconfigure'):
             stream.reconfigure(encoding='utf-8')
     parser = argparse.ArgumentParser(
-        prog='personal-voice', description='Agent-guided personal voice training; read AGENTS.md first.'
+        prog='write-like-me', description='Agent-guided personal voice training; read AGENTS.md first.'
     )
     sub = parser.add_subparsers(dest='command', required=True)
     for name in (

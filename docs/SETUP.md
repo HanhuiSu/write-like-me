@@ -48,8 +48,8 @@ Mac/Windows 操作端只需要 CPU 包和 OpenSSH。远端不必手工复制整�
 [execution]
 mode = "ssh"
 host = "my-gpu"
-remote_dir = "/home/your-user/personal-voice-work"
-python = "/home/your-user/venvs/personal-voice/bin/python"
+remote_dir = "/home/your-user/write-like-me-work"
+python = "/home/your-user/venvs/write-like-me/bin/python"
 ```
 
 路径使用真实绝对路径，不支持 `~`，不要使用根目录或其他项目目录。

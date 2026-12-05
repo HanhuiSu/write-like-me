@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "personal-voice"
+name = "write-like-me"
 version = "0.1.0"
 description = "Agent-guided, traceable personal writing-style fine-tuning"
 readme = "README.md"
@@ -12,10 +12,10 @@ license = {file = "LICENSE"}
 dependencies = []
 
 [project.scripts]
-personal-voice = "personal_voice.cli:main"
+write-like-me = "write_like_me.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-personal_voice = ["web/*"]
+write_like_me = ["web/*"]

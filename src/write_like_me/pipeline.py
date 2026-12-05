@@ -35,7 +35,7 @@ BUILD_FILES = (
     'examples.json',
     'data_report.json',
 )
-CONFIG = '''# Personal Voice. All relative paths are relative to this file.
+CONFIG = '''# Write Like Me. All relative paths are relative to this file.
 profile = "9b-nf4"
 curation_revision = 1 # increment to redo curation without changing raw material
 # Set to "self" only after confirming all unlabeled material is your own speech.
@@ -335,7 +335,7 @@ def next_batch(root):
                 'records': len(selected),
                 'instruction': 'Read the corresponding prompts/*.md; save a JSONL response, then accept --batch --response.',
             }
-    return {'stage': 'ready_to_build', 'next': 'personal-voice build --workspace ' + str(root)}
+    return {'stage': 'ready_to_build', 'next': 'write-like-me build --workspace ' + str(root)}
 
 
 def accept(root, batch_path, response_path, actor='agent'):

@@ -257,7 +257,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(
                 200,
                 {
-                    'app': 'personal-voice',
+                    'app': 'write-like-me',
                     'model': MODEL_LABEL,
                     'workspace_id': hashlib.sha256(str(DATA).encode()).hexdigest()[:20],
                     'token': TOKEN,

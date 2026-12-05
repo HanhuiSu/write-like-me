@@ -8,7 +8,7 @@ import time
 import unittest
 import urllib.error
 import urllib.request
-from personal_voice import app as server
+from write_like_me import app as server
 
 
 class FakeWorker:
@@ -104,7 +104,7 @@ class AppTest(unittest.TestCase):
     def test_security_and_validation(self):
         code, state = self.request('/api/state')
         self.assertEqual(code, 200)
-        self.assertEqual(state['app'], 'personal-voice')
+        self.assertEqual(state['app'], 'write-like-me')
         self.assertEqual(len(state['workspace_id']), 20)
         self.assertNotIn(str(server.DATA), state['workspace_id'])
         self.assertEqual(self.request('/api/rewrite', {'source': ''})[0], 400)

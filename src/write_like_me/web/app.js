@@ -1,3 +1,4 @@
+// Storage keys retain the original namespace to preserve existing drafts and pending jobs.
 const $ = id => document.getElementById(id);
 let token = '', current = null, busy = false, dirty = false;
 let workspaceId = '';

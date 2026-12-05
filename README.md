@@ -1,4 +1,4 @@
-# Personal Voice｜让 AI 写得像你
+# Write Like Me｜让 AI 写得像你
 
 放入你平时写的文字、说话的录音转写，让 Codex 或其他 Agent 帮你整理数据、微调模型，做出一个保留你个人语气的改写工具。
 
@@ -67,21 +67,21 @@ GPU：[本机 NVIDIA / 我的 SSH 别名、远端专用目录、Python 虚拟环
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e .
-personal-voice init --workspace workspaces/my-voice
+write-like-me init --workspace workspaces/my-voice
 # 编辑 voice.toml / sources.json，确认材料归属和 GPU 位置
-personal-voice doctor --workspace workspaces/my-voice --gpu
-personal-voice run --workspace workspaces/my-voice
+write-like-me doctor --workspace workspaces/my-voice --gpu
+write-like-me run --workspace workspaces/my-voice
 ```
 
 `run` 若返回 `awaiting_agent`，表示还没有完成：Agent 要读取返回的批次和对应
 `prompts/` 文件，保存真正的逐条回答，然后执行 `accept`。循环直到可 build。
 
 ```bash
-personal-voice accept --workspace workspaces/my-voice --batch /path/to/batch.json --response /path/to/response.jsonl
-personal-voice next --workspace workspaces/my-voice
+write-like-me accept --workspace workspaces/my-voice --batch /path/to/batch.json --response /path/to/response.jsonl
+write-like-me next --workspace workspaces/my-voice
 # 全部语义步骤完成后：
-personal-voice run --workspace workspaces/my-voice --train
-personal-voice serve --workspace workspaces/my-voice --port 8765
+write-like-me run --workspace workspaces/my-voice --train
+write-like-me serve --workspace workspaces/my-voice --port 8765
 ```
 
 完成后打开 `http://127.0.0.1:8765`，粘贴文字、改写、直接修改并保存反馈。
@@ -92,7 +92,7 @@ personal-voice serve --workspace workspaces/my-voice --port 8765
 
 ```bash
 python scripts/demo.py --workspace workspaces/demo
-personal-voice status --workspace workspaces/demo
+write-like-me status --workspace workspaces/demo
 ```
 
 这会回放 32 条人工编写的合成示例及预先给定的配对，验证格式与流程。
@@ -126,7 +126,7 @@ personal-voice status --workspace workspaces/demo
 
 ```bash
 PYTHONPATH=src python -m unittest discover -s tests -v
-node --check src/personal_voice/web/app.js
+node --check src/write_like_me/web/app.js
 python scripts/release_check.py
 ```
 

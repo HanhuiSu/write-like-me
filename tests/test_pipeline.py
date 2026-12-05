@@ -3,9 +3,9 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from personal_voice import pipeline as p
-from personal_voice.common import read_json, read_jsonl, write_json, write_jsonl, SPECIAL
-from personal_voice.trainer import bundle_config, prepare
+from write_like_me import pipeline as p
+from write_like_me.common import read_json, read_jsonl, write_json, write_jsonl, SPECIAL
+from write_like_me.trainer import bundle_config, prepare
 
 
 class Tokenizer:

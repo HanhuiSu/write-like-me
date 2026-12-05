@@ -18,17 +18,17 @@
 ## 1. 初始化与环境检查
 
 在仓库安装 CPU 包：`python -m pip install -e .`。生产工作建议在虚拟环境中进行。
-工作区若没有 voice.toml，执行 `personal-voice init --workspace WORKSPACE`。
+工作区若没有 voice.toml，执行 `write-like-me init --workspace WORKSPACE`。
 `init` 不覆盖已有输入目录；已有配置不能再次 init 覆盖。
 设置来源映射（docs/DATA.md）和执行环境（docs/SETUP.md）。
 
-执行 `personal-voice doctor --workspace WORKSPACE --gpu`。GPU 不通过也可以继续
+执行 `write-like-me doctor --workspace WORKSPACE --gpu`。GPU 不通过也可以继续
 准备数据，但不能把训练或推理标成完成。报告缺包/驱动/BF16/连接等具体原因。
 
 ## 2. 导入与逐批处理
 
-执行 `personal-voice ingest --workspace WORKSPACE`，记录当前 run_id。
-执行 `personal-voice next --workspace WORKSPACE`，读取返回的 JSON 批次：
+执行 `write-like-me ingest --workspace WORKSPACE`，记录当前 run_id。
+执行 `write-like-me next --workspace WORKSPACE`，读取返回的 JSON 批次：
 
 | stage | 必读提示词 | 必须完成的工作 |
 |---|---|---|
@@ -39,8 +39,8 @@
 把回答存到工作区的 JSONL 文件，运行：
 
 ```bash
-personal-voice accept --workspace WORKSPACE --batch BATCH_JSON --response RESPONSE_JSONL
-personal-voice next --workspace WORKSPACE
+write-like-me accept --workspace WORKSPACE --batch BATCH_JSON --response RESPONSE_JSONL
+write-like-me next --workspace WORKSPACE
 ```
 
 每批必须覆盖所有 ID。hold/exclude 也是处理结果，写清真实理由。不要求人逐条校准，
@@ -53,7 +53,7 @@ personal-voice next --workspace WORKSPACE
 
 ## 3. 构建训练集
 
-执行 `personal-voice build --workspace WORKSPACE`。检查 data_report 和 reviewed_records：
+执行 `write-like-me build --workspace WORKSPACE`。检查 data_report 和 reviewed_records：
 所有源记录均有结果；进入训练的必须完成三个阶段；排除、待核保留来源和理由。
 不把 standalone 好的/没问题等低信息项混进训练。保留有价值的问题和指令。
 默认全部有效配对训练，无验证/测试切分；examples 是回归展示，不称为独立测试。
@@ -66,20 +66,20 @@ personal-voice next --workspace WORKSPACE
 GPU 环境可用后，依次执行：
 
 ```bash
-personal-voice smoke --workspace WORKSPACE
-personal-voice train --workspace WORKSPACE
-personal-voice compare --workspace WORKSPACE
+write-like-me smoke --workspace WORKSPACE
+write-like-me train --workspace WORKSPACE
+write-like-me compare --workspace WORKSPACE
 ```
 
-也可用 `personal-voice run --workspace WORKSPACE --train` 顺序执行。
+也可用 `write-like-me run --workspace WORKSPACE --train` 顺序执行。
 smoke 使用最长的至多 16 条做两步；正式训练从固定基模重新开始。
 每条都检查模板边界、长度和 loss mask。长度不合适时停止并报告，不静默截断。
 看阶段返回码、events/status 和最终产物。工具返回会话号时继续检查，不能把启动当完成。
 SSH 模式下远端任务独立于会话运行；断线或本地等待超时后，重新执行同一命令会接回正在运行的任务，
 不会重复启动；GPU 文件锁也会拒绝重叠运行。
 
-检查点存在且训练未完成时：`personal-voice train --workspace WORKSPACE --resume`。
-远端完成而本地缺产物时：`personal-voice collect --workspace WORKSPACE`。
+检查点存在且训练未完成时：`write-like-me train --workspace WORKSPACE --resume`。
+远端完成而本地缺产物时：`write-like-me collect --workspace WORKSPACE`。
 不得把 smoke_adapter 当作正式 adapter；不得在已有个人定版模型目录训练。
 已完成的正式训练再次执行会校验并返回已有结果，不再多训一轮。
 
@@ -89,7 +89,7 @@ compare 必须从保存的 adapter 重载，生成同精度基模与微调后的
 打开 bundle/comparison.html，查看截断、think 标签、语义缺漏，保留原始输出。
 不要挑选几个好例子就声称整体变好。是否像用户由用户自己判断。
 
-启动 `personal-voice serve --workspace WORKSPACE --port 8765`，打开本机地址。
+启动 `write-like-me serve --workspace WORKSPACE --port 8765`，打开本机地址。
 验证一次粘贴、改写、编辑、保存、重开、导出；使用独立验收工作区，不能把测试评价当作本人反馈。
 右侧修改稿不覆盖模型原文，差评不能当作好的训练答案。反馈必须先复核和去重。
 
@@ -106,7 +106,7 @@ compare 必须从保存的 adapter 重载，生成同精度基模与微调后的
 
 ```text
 阅读 AGENTS.md、docs/RUN_WITH_AGENT.md 和我的工作区交接记录。
-先运行 personal-voice status --workspace WORKSPACE，并检查已有任务状态。
+先运行 write-like-me status --workspace WORKSPACE，并检查已有任务状态。
 从尚未完成的阶段继续，不重新生成已接受批次，不覆盖权重，也不把启动当作完成。
 遇到环境阻塞时完成不受影响的部分，明确报告阻塞和下一步。
 ```

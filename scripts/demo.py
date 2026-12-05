@@ -6,8 +6,8 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
-from personal_voice import pipeline
-from personal_voice.common import read_json, read_jsonl, write_jsonl
+from write_like_me import pipeline
+from write_like_me.common import read_json, read_jsonl, write_jsonl
 
 
 def main():
