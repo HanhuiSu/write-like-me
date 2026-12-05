@@ -140,10 +140,11 @@ class BackendTest(unittest.TestCase):
                     raise value
                 return value
 
-            with patch.object(b, 'remote', side_effect=fake):
+            with patch.object(b, 'remote', side_effect=fake), patch('sys.stdout', new_callable=io.StringIO) as output:
                 self.assertEqual(b.remote_job('train'), 0)
+                self.assertIn('step 1', output.getvalue())
             b.max_disconnect_seconds = -1
-            with patch.object(
+            with patch('sys.stdout', new_callable=io.StringIO), patch.object(
                 b,
                 'remote',
                 side_effect=[{'state': 'started', 'offset': 0}, subprocess.TimeoutExpired('ssh', 60)],

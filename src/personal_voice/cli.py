@@ -11,6 +11,10 @@ from .common import write_json
 
 
 def main(argv=None):
+    # Redirected Windows consoles otherwise use a legacy encoding for Chinese.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, 'reconfigure'):
+            stream.reconfigure(encoding='utf-8')
     parser = argparse.ArgumentParser(
         prog='personal-voice', description='Agent-guided personal voice training; read AGENTS.md first.'
     )
