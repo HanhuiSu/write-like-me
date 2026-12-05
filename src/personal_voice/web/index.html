@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>个人改写台 · 我的表达</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
+<body>
+<aside class="sidebar"><div class="brand"><span class="mark">言</span> 我的表达</div><div class="nav active">✎ &nbsp; 个人改写台</div><a class="nav" href="#history">◷ &nbsp; 保存记录</a><div class="side-bottom"><span class="pill">当前使用</span><strong id="model-name">个人文风模型</strong><p>保留你的说话方式，<br>由你决定最后怎么表达。</p><div class="connection"><i id="dot"></i><span id="worker">正在连接界面</span></div><button id="unload" class="quiet">释放模型显存</button></div></aside>
+<main>
+<header><div class="eyebrow">PERSONAL WRITING STUDIO</div><h1>把意思说成你的样子。</h1><p>放入文字，改写成你的表达，再留下你认可的版本。</p></header>
+<div class="toolbar"><span>一次一段，保留原意 <button id="new" class="quiet">· 新建一段</button></span><span class="tag">你的个人文风</span></div>
+<section class="editors">
+<article class="card"><div class="card-head"><h2>原文</h2><span id="source-count">0 字</span></div><label class="sr-only" for="source">要改写的原文</label><textarea id="source" placeholder="把想改写的文字粘贴到这里。&#10;&#10;可以是一段观点、一则帖子，或刚刚整理好的想法。" spellcheck="false"></textarea><div class="card-footer"><span>首次改写需要先加载模型</span><button id="rewrite" class="primary">开始改写 <span>→</span></button></div></article>
+<article class="card result-card"><div class="card-head"><h2>你的版本 <small>可直接编辑</small></h2><button id="copy" class="quiet" disabled>复制正文</button></div><label class="sr-only" for="final">改写结果，可以直接修改</label><textarea id="final" placeholder="改写结果会出现在这里。&#10;&#10;哪里不像你，就直接改。保存时会同时保留原文、模型输出和你的最终版本。" spellcheck="false" disabled></textarea><div class="card-footer"><span id="result-meta">等待第一段文字</span><span id="final-count">0 字</span></div></article>
+</section>
+<div id="notice" role="status" aria-live="polite">只做改写，不会自动训练。反馈保存在当前电脑上。</div>
+<section class="review card"><div class="review-top"><div><h2>留下你的判断</h2><p>好的表达留下来，不满意的也可以记下来。</p></div><div class="ratings"><label><input type="radio" name="rating" value="accepted" checked> 可以直接用</label><label><input type="radio" name="rating" value="edited"> 我修改过了</label><label><input type="radio" name="rating" value="rejected"> 还不满意</label></div></div><div class="save-row"><label class="sr-only" for="note">反馈备注</label><input id="note" placeholder="可选：哪里不像你？比如语气太重、太啰嗦、意思变了……" maxlength="4000"><button id="save" class="primary" disabled>保存这次反馈</button></div><details id="raw-details"><summary>查看模型未经修改的输出</summary><pre id="raw">还没有生成结果。</pre></details></section>
+<section id="history"><div class="history-head"><div><h2>保存记录 <span id="history-count">0</span></h2><p>点击记录可继续编辑；再次保存会保留一份新记录。</p></div><a class="quiet export" href="/api/export" download="style-feedback.jsonl">导出全部反馈 ↓</a></div><div id="history-list"><div class="empty">还没有保存记录。你的每一次修改，都可以从这里找回来。</div></div></section>
+<footer>本机网页 · 使用你配置的 GPU · 20 分钟未使用会自动释放模型显存</footer>
+</main>
+</body></html>

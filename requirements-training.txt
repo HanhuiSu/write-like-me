@@ -1,0 +1,12 @@
+# Reference GPU environment: Python 3.11, CUDA 12.8 PyTorch.
+# Install torch==2.10.0 from the official cu128 wheel index first (see docs/SETUP.md).
+torch==2.10.0
+transformers==5.17.0
+unsloth==2026.11.13
+unsloth-zoo==2026.11.13
+peft==0.22.0
+bitsandbytes==0.50.2
+accelerate==1.16.0
+datasets==4.8.5
+safetensors==0.8.0
+huggingface-hub==1.33.0
