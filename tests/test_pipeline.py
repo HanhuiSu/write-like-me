@@ -74,6 +74,7 @@ class PipelineTest(unittest.TestCase):
         result = self.finish()
         self.assertEqual(result['training_rows'], 1)
         bundle = Path(result['bundle'])
+        self.assertNotIn(b'\r\n', (bundle / 'train.messages.jsonl').read_bytes())
         cfg = bundle_config(bundle)
         features = prepare(bundle, cfg, Tokenizer())
         tokens = Tokenizer().encode('我觉得先花200块试试看，不行再说。<|im_end|>')
@@ -133,7 +134,7 @@ class PipelineTest(unittest.TestCase):
         new = p.ingest(self.root)['run_id']
         self.assertNotEqual(old, new)
         self.assertTrue((self.root / 'runs' / old / 'bundle/config.json').exists())
-        with (self.root / 'input/text.jsonl').open('a') as f:
+        with (self.root / 'input/text.jsonl').open('a', encoding='utf-8') as f:
             f.write('{"text":"新材料"}\n')
         with self.assertRaisesRegex(ValueError, '已改变'):
             p.next_batch(self.root)

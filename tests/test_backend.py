@@ -1,4 +1,5 @@
 import io
+import os
 from pathlib import Path
 import tarfile
 import tempfile
@@ -69,6 +70,7 @@ class BackendTest(unittest.TestCase):
             (run / 'bundle/config.json').write_text('{"config_fingerprint":"fedcba9876543210"}')
             self.assertEqual(b.remote_run, '/srv/voice/runs/abc-fedcba987654')
 
+    @unittest.skipUnless(os.name == 'posix', 'GPU-host process sessions require Linux/WSL2')
     def test_detached_job_attach_and_exit_code(self):
         with tempfile.TemporaryDirectory() as td:
             bundle = Path(td) / 'bundle'
@@ -120,7 +122,7 @@ class BackendTest(unittest.TestCase):
             run = Path(td) / 'run'
             (run / 'bundle').mkdir(parents=True)
             b = Backend(
-                {'execution': {'mode': 'ssh', 'host': 'gpu', 'remote_dir': td, 'python': sys.executable}}, run
+                {'execution': {'mode': 'ssh', 'host': 'gpu', 'remote_dir': '/srv/voice', 'python': '/usr/bin/python3'}}, run
             )
             b.poll_interval = 0
             calls = iter(
