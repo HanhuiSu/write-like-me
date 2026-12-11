@@ -1,12 +1,13 @@
 # 验证状态
 
-更新日期：2026-12-04。**预发布，不宣称通用代码已完成 GPU 验收。**
+更新日期：2026-12-11。**源码已公开；通用代码尚未完成 GPU 验收。**
 
 ## 已完成
 
-- macOS/Python 3.14 与 3.12：20 项 CPU 测试通过（新增：GPU/训练配置变化不使整理结果失效、旧训练包归档、
-  远端任务脱离会话/重复启动时接回/断线重试、CRLF 文本切段）；Linux/Python 3.11：此前版本的
-  15 项通过，新增项待在 Linux/CI 上复跑。JavaScript 语法检查通过。
+- 0.1.0 的 [六组 GitHub Actions 检查](https://github.com/HanhuiSu/write-like-me/actions/runs/47507100060)
+  已通过：Linux、macOS、Windows，各覆盖 Python 3.11 / 3.12。Python 共 20 项测试；
+  Windows 跳过一项仅适用于 POSIX GPU 主机的进程会话测试。JavaScript 语法和发布检查通过。
+- 源码仓库已公开；发布源码不等于通用 GPU 流程已经验收。最新提交结果见仓库 Actions。
 - 5,000 条合成记录分 250 批完成 clean 阶段的 next/accept，本机耗时约 4 秒。
 - SSH 脱离会话运行已用本机进程模拟测试；尚未在真实 SSH GPU 主机上断线实测。
 - 独立虚拟环境 `pip install -e .` 成功，命令行入口可运行。
@@ -24,12 +25,13 @@
 ## 未完成／受阻
 
 - 通用代码的 4B / 9B GPU smoke、正式训练、权重重载和真实网页推理：尚未通过。
-- 当前验收 GPU 主机的内核驱动是 580.178.04，NVML 库是 580.196；
+- 2026-12-04 的历史环境检查：验收 GPU 主机内核驱动为 580.178.04，NVML 库为 580.196；
   nvidia-smi 报 Driver/library version mismatch，torch.cuda.is_available() 为 False。
 - 没有自动更改驱动、重启机器或升级原有训练环境。
 - 本次新训练依赖的全新 GPU 虚拟环境安装尚未验证；历史环境锁定版本仅作参考。
-- Windows / WSL2、其他 GPU、其他 Agent 独立按文档执行、英文风格效果均未实测。
-- GitHub Actions 已配置，尚未在 GitHub 上运行；仓库尚未公开发布。
+- 本轮没有重新检查或修复该 GPU 环境，不将历史驱动状态当成当前机器状态。
+- Windows CPU 流程已由 CI 验证；WSL2 GPU、其他 GPU、其他 Agent 独立按文档执行、
+  英文风格效果均未实测。
 
 ## 恢复后的验收要求
 
