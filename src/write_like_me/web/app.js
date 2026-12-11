@@ -96,7 +96,11 @@ async function watch(id) {
   }
 }
 $('save').onclick=async()=>{
-  if(!current)return;
+  if(!current || busy)return;
+  if($('source').value!==current.source) {
+    controls();
+    return notice('原文已经改动，请重新改写后再保存，避免把两段文字混在一起。','error');
+  }
   $('save').disabled=true;
   try {
     const result=await api('/api/feedback',{generation_id:current.id,final_text:$('final').value,rating:document.querySelector('input[name=rating]:checked').value,note:$('note').value});
@@ -115,7 +119,21 @@ $('new').onclick=()=>{
 };
 async function init() {
   await state();
-  try {const saved=JSON.parse(localStorage.getItem('personal-voice-draft-v1:' + workspaceId)||'null');if(saved){if(saved.current)show(saved.current,saved.final);$('source').value=saved.source||'';$('note').value=saved.note||'';if(labels[saved.rating])document.querySelector(`input[value=${saved.rating}]`).checked=true;dirty=!!saved.dirty;count();}} catch {}
+  try {
+    const saved=JSON.parse(localStorage.getItem('personal-voice-draft-v1:' + workspaceId)||'null');
+    if(saved) {
+      if(saved.current)show(saved.current,saved.final);
+      $('source').value=saved.source||'';
+      $('note').value=saved.note||'';
+      if(labels[saved.rating])document.querySelector(`input[value=${saved.rating}]`).checked=true;
+      dirty=!!saved.dirty;
+      count();
+    }
+  } catch {}
+  controls();
+  if(current && $('source').value!==current.source) {
+    notice('原文已经改动，请重新改写后再保存，避免把两段文字混在一起。','error');
+  }
   try{await history();}catch(e){notice(e.message,'error');}
   const pending=sessionStorage.getItem('personal-voice-pending-job:' + workspaceId);
   if(pending){busy=true;controls();try{await watch(pending);}catch(e){sessionStorage.removeItem('personal-voice-pending-job:' + workspaceId);notice(e.message,'error');}finally{busy=false;controls();}}

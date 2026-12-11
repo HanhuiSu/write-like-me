@@ -51,7 +51,7 @@ def public_files():
         allowed = len(rel.parts) == 1 and p.name in ROOT_FILES
         allowed |= rel.parts[0] in ('docs', 'prompts') and p.suffix == '.md'
         allowed |= rel.parts[0] == 'scripts' and p.suffix == '.py'
-        allowed |= rel.parts[0] == 'tests' and p.suffix == '.py'
+        allowed |= rel.parts[0] == 'tests' and p.suffix in ('.py', '.js')
         allowed |= rel.parts[0] == 'src' and p.suffix in ('.py', '.html', '.css', '.js')
         allowed |= rel.parts[0] == 'examples' and p.name == 'demo_pairs.jsonl'
         allowed |= rel.parts[:2] == ('.github', 'workflows') and p.suffix in ('.yml', '.yaml')
