@@ -1,4 +1,14 @@
-# Write Like Me — English quickstart
+# Write Like Me | Make AI Write Like You
+
+Turn your writing and speech transcripts into a personal rewriting tool. Let Codex
+or another coding agent prepare your data and fine-tune a model that preserves your voice.
+
+![Rewriting UI with synthetic demonstration content, not model inference](../assets/rewrite-demo.png)
+
+The screenshot uses synthetic text only. See [the historical example and its limitations](METHOD.md)
+for actual output from the author's earlier personal experiment.
+
+**Prepare your material → let an Agent curate and train → rewrite, edit and save feedback.**
 
 An Agent-guided workflow: your words → minimal cleaning → neutral AI input paired
 with your original expression → semantic review → LoRA fine-tuning → comparisons
@@ -20,6 +30,24 @@ and anything AI-written or AI-polished. There is no verified minimum; the author
 case used 1,666 and 3,238 kept pairs. Aim for at least several hundred passages.
 Claude Code users: `CLAUDE.md` imports `AGENTS.md` automatically.
 
+
+## Adding material or repairing one record
+
+In 0.2.0, repeat `write-like-me ingest --workspace WORKSPACE` after adding material.
+Unchanged records can reuse earlier decisions when text, source, ownership and policy match exactly.
+Inspect `status.lineage`; reused decisions retain their original actor and provenance.
+Old workspaces without policy metadata remain usable but cannot automatically reuse decisions.
+
+```bash
+write-like-me reopen --workspace WORKSPACE --record-id RECORD_ID --from-stage pair --reason "The AI input added a reason absent from the original"
+write-like-me next --workspace WORKSPACE
+```
+
+`clean` reopens all three stages, `pair` reopens pairing and review, and `review` only review.
+Each repair creates a child run, preserves historical decisions and models, and never starts training.
+Increment `curation_revision` when you want to redo all curation.
+
+
 ## CLI
 
 ```bash
@@ -39,8 +67,8 @@ write-like-me serve --workspace workspaces/my-voice
 ```
 
 `awaiting_agent` is an intermediate state, not completion. Existing decisions are
-immutable; changing materials/config creates a new run. Increase curation_revision
-to redo decisions while preserving original material. Resume interrupted training
+immutable; changing materials creates a new run with eligible decisions reused.
+GPU/training settings do not discard curation. Increase curation_revision for a full redo. Resume interrupted training
 with `train --resume`; fetch remote artifacts with `collect`.
 
 The GPU environment targets Python 3.11, Linux/WSL2 and BF16-capable NVIDIA GPUs.

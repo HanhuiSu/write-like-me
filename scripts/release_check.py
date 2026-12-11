@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import tarfile
+import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
 ROOT_FILES = {
@@ -55,11 +56,34 @@ def public_files():
         allowed |= rel.parts[0] == 'src' and p.suffix in ('.py', '.html', '.css', '.js')
         allowed |= rel.parts[0] == 'examples' and p.name == 'demo_pairs.jsonl'
         allowed |= rel.parts[:2] == ('.github', 'workflows') and p.suffix in ('.yml', '.yaml')
+        allowed |= rel.as_posix() == 'assets/rewrite-demo.png'
         if '__pycache__' in rel.parts:
             allowed = False
         if allowed:
             result.append(p)
     return result
+
+
+def metadata_free_png(data):
+    """Only image chunks are allowed; no text, EXIF, profiles or trailing payload."""
+    if not data.startswith(b'\x89PNG\r\n\x1a\n'):
+        return False
+    offset, seen = 8, []
+    while offset + 12 <= len(data):
+        size = int.from_bytes(data[offset:offset + 4], 'big')
+        kind = data[offset + 4:offset + 8]
+        end = offset + 12 + size
+        if kind not in (b'IHDR', b'IDAT', b'IEND') or end > len(data):
+            return False
+        if zlib.crc32(data[offset + 4:end - 4]) != int.from_bytes(data[end - 4:end], 'big'):
+            return False
+        if kind == b'IHDR' and (seen or size != 13):
+            return False
+        seen.append(kind)
+        offset = end
+        if kind == b'IEND':
+            return size == 0 and offset == len(data) and seen[0] == b'IHDR' and b'IDAT' in seen
+    return False
 
 
 def main():
@@ -70,6 +94,10 @@ def main():
     issues = []
     patterns = GENERIC + personal_patterns()
     for p in files:
+        if p.suffix == '.png':
+            if not metadata_free_png(p.read_bytes()):
+                issues.append(str(p.relative_to(ROOT)) + ' (PNG metadata or invalid image)')
+            continue  # Pixel content must also be visually reviewed before release.
         text = p.read_text(encoding='utf-8')
         if any(re.search(pattern, text) for pattern in patterns):
             issues.append(str(p.relative_to(ROOT)))

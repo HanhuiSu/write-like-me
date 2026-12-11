@@ -2,6 +2,31 @@
 
 放入你平时写的文字、说话的录音转写，让 Codex 或其他 Agent 帮你整理数据、微调模型，做出一个保留你个人语气的改写工具。
 
+## 先看一个真实改写例子
+
+下面来自作者已完成的历史个人实验，输入是专门编写的展示文字；不是本次通用代码的新 GPU 验收。
+
+| 输入 | 历史 9B 全量版输出 |
+|---|---|
+| 我并不是认为这个方案完全不可行，而是认为现有证据还不足以证明它值得投入。至少在本周，我不会继续增加预算。 | 我不是说这个方案完全不可行，我是说这个方案目前来看，证据还不足以证明它值得投入。至少本周我不会再给它加预算了。 |
+
+口语风格更像本人，不代表含义永远保留完整。其他样例仍出现过限定遗漏，详见[历史对比与局限](docs/METHOD.md)。
+
+## 用起来是什么样
+
+![Write Like Me 改写界面：合成内容演示，非模型实测结果](assets/rewrite-demo.png)
+
+*截图中的输入、输出均为合成演示内容，没有加载模型或使用私人反馈。真实使用时可以直接编辑结果并保存。*
+
+```mermaid
+flowchart LR
+    A[准备材料：本人文字与录音转写] --> B[交给 Agent：整理、配对、复核与微调]
+    B --> C[使用：粘贴改写、修改与保存反馈]
+```
+
+准备自己的材料和支持的 NVIDIA GPU 后，从下面的[开始方式](#给普通使用者的开始方式)进入。
+还没准备 GPU，可以先运行[合成示例流程](#先体验流程不需要-gpu)。
+
 ## 为什么做这个项目
 
 我平时会把自己的一些想法记下来，然后让 AI 帮我整理成帖子或者长文。但我发现一个问题，整理完之后，意思是那个意思，读起来也挺通顺的，就是不像我说的话，AI 味还是很重。
@@ -88,6 +113,22 @@ write-like-me serve --workspace workspaces/my-voice --port 8765
 原文、模型输出、最终版本分别保存，反馈不会自动进入训练集。
 本机网页不公开到互联网；SSH 模式也不在远端开放 HTTP 端口。
 
+## 补充材料和修正一条数据
+
+0.2.0 支持增量整理：补入材料后再次 `ingest`，可确认未变的记录复用原决定，只处理新增、变更和待处理项。
+查看 `status.lineage` 了解复用数量与原因。规则版本或 `curation_revision` 改变时不复用。
+
+```bash
+write-like-me ingest --workspace workspaces/my-voice
+write-like-me status --workspace workspaces/my-voice
+# 某一条的 AI 输入写错：另建派生运行，从配对阶段返修
+write-like-me reopen --workspace workspaces/my-voice --record-id RECORD_ID --from-stage pair --reason "输入增加了原文没有的理由"
+write-like-me next --workspace workspaces/my-voice
+```
+
+原决定和模型不覆盖，其他记录保持可追溯；返修不会自动训练。
+旧版工作区缺少规则版本时不会自动复用。详见[数据与返修说明](docs/DATA.md)。
+
 ## 先体验流程，不需要 GPU
 
 ```bash
@@ -127,6 +168,7 @@ write-like-me status --workspace workspaces/demo
 ```bash
 PYTHONPATH=src python -m unittest discover -s tests -v
 node --check src/write_like_me/web/app.js
+node --test tests/test_web.js
 python scripts/release_check.py
 ```
 
