@@ -17,6 +17,7 @@ from .common import (
     VERSION,
     atomic_text,
     exclusive,
+    execution_lock,
     now,
     read_json,
     read_jsonl,
@@ -456,7 +457,7 @@ def status(root):
 
 def build(root):
     root, cfg, run = active(root)
-    with exclusive(run / '.pipeline.lock'):
+    with exclusive(run / '.pipeline.lock'), execution_lock(run):
         state = load_state(run)
         if any(pending(run, s, state) for s in STAGES):
             raise ValueError('尚有未处理批次，请先完成 next → accept。')
@@ -561,7 +562,7 @@ def archive_stale_bundle(run, fingerprint):
     if not (bundle / 'config.json').exists():
         return None
     old = read_json(bundle / 'config.json').get('config_fingerprint', 'unknown')
-    if old == fingerprint or all(p.name in BUILD_FILES for p in bundle.iterdir()):
+    if old == fingerprint or all(p.name in (*BUILD_FILES, '.gpu.lock') for p in bundle.iterdir()):
         return None
     target = run / ('bundle-' + str(old)[:12])
     suffix = 1

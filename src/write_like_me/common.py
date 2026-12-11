@@ -147,3 +147,17 @@ def exclusive(path):
                 yield
             finally:
                 fcntl.flock(f, fcntl.LOCK_UN)
+
+
+@contextlib.contextmanager
+def execution_lock(run):
+    """A stable run lock, plus the old bundle lock for already-running workers."""
+    run = Path(run)
+    with contextlib.ExitStack() as stack:
+        try:
+            stack.enter_context(exclusive(run / '.execution.lock'))
+            if (run / 'bundle').is_dir():
+                stack.enter_context(exclusive(run / 'bundle/.gpu.lock'))
+        except ValueError as exc:
+            raise ValueError('该运行正在训练、推理或重建，请结束后重试；没有修改训练包。') from exc
+        yield

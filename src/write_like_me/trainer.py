@@ -13,7 +13,7 @@ import sys
 import time
 import traceback
 
-from .common import TEMPLATE, SPECIAL, exclusive, now, read_json, read_jsonl, sha, write_json, atomic_text
+from .common import TEMPLATE, SPECIAL, execution_lock, now, read_json, read_jsonl, sha, write_json, atomic_text
 
 
 def bundle_config(bundle):
@@ -465,25 +465,28 @@ def main(argv=None):
     os.environ.setdefault('WANDB_DISABLED', 'true')
     os.environ.setdefault('TOKENIZERS_PARALLELISM', 'false')
     # Put any library-generated caches in the run, never in the original experiment.
-    os.chdir(bundle)
     try:
-        cfg = bundle_config(bundle)
-        with exclusive(bundle / '.gpu.lock'):
-            if args.action == 'worker':
-                worker(bundle, cfg)
-            elif args.action == 'compare':
-                compare(bundle, cfg)
-            else:
-                train(bundle, cfg, smoke=args.action == 'smoke', resume=args.resume)
+        with execution_lock(bundle.parent):
+            try:
+                cfg = bundle_config(bundle)
+                os.chdir(bundle)
+                if args.action == 'worker':
+                    worker(bundle, cfg)
+                elif args.action == 'compare':
+                    compare(bundle, cfg)
+                else:
+                    train(bundle, cfg, smoke=args.action == 'smoke', resume=args.resume)
+            except Exception as exc:
+                if args.action != 'worker':
+                    write_json(bundle / 'failure.json', {'action': args.action, 'time': now(), 'error': str(exc)})
+                    event(bundle, 'failed', action=args.action, error=str(exc))
+                raise
     except Exception as exc:
         if args.action == 'worker':
             print(
                 'STYLE_RESPONSE:' + json.dumps({'type': 'error', 'error': str(exc)}, ensure_ascii=False),
                 flush=True,
             )
-        else:
-            write_json(bundle / 'failure.json', {'action': args.action, 'time': now(), 'error': str(exc)})
-            event(bundle, 'failed', action=args.action, error=str(exc))
         traceback.print_exc(file=sys.stderr)
         return 1
     return 0
