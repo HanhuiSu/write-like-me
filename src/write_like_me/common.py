@@ -150,14 +150,20 @@ def exclusive(path):
 
 
 @contextlib.contextmanager
-def execution_lock(run):
+def execution_lock(run, hold_legacy=True):
     """A stable run lock, plus the old bundle lock for already-running workers."""
     run = Path(run)
     with contextlib.ExitStack() as stack:
         try:
             stack.enter_context(exclusive(run / '.execution.lock'))
             if (run / 'bundle').is_dir():
-                stack.enter_context(exclusive(run / 'bundle/.gpu.lock'))
+                if hold_legacy:
+                    stack.enter_context(exclusive(run / 'bundle/.gpu.lock'))
+                else:
+                    # Windows cannot rename a directory containing an open file.
+                    # New workers are excluded by the stable lock throughout build.
+                    with exclusive(run / 'bundle/.gpu.lock'):
+                        pass
         except ValueError as exc:
             raise ValueError('该运行正在训练、推理或重建，请结束后重试；没有修改训练包。') from exc
         yield

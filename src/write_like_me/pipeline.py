@@ -524,7 +524,7 @@ def status(root):
 
 def build(root):
     root, cfg, run = active(root)
-    with exclusive(run / '.pipeline.lock'), execution_lock(run):
+    with exclusive(run / '.pipeline.lock'), execution_lock(run, hold_legacy=False):
         state = load_state(run)
         if any(pending(run, s, state) for s in STAGES):
             raise ValueError('尚有未处理批次，请先完成 next → accept。')
