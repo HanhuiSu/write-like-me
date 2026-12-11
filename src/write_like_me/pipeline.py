@@ -7,6 +7,9 @@ import math
 from pathlib import Path
 import re
 import tomllib
+import uuid
+
+from .lineage import POLICY_VERSION, STAGES, copied, reuse_records
 
 from .common import (
     EXAMPLES,
@@ -26,7 +29,6 @@ from .common import (
     write_jsonl,
 )
 
-STAGES = ('clean', 'pair', 'review')
 CHECKS = ('meaning', 'voice', 'attribution', 'numbers_terms', 'negation_strength', 'order')
 CURATION_KEYS = ('curation_revision', 'default_owner', 'input_dir')
 BUILD_FILES = (
@@ -180,8 +182,22 @@ def ingest(root):
     root = Path(root).resolve()
     cfg = config(root)
     key, inp, snapshot = fingerprint(root, cfg)
-    run = root / cfg['runs_dir'] / key[:16]
     with exclusive(root / '.ingest.lock'):
+        parent_run = parent_state = parent_snapshot = None
+        if (root / 'active.json').exists():
+            old = read_json(root / 'active.json')
+            candidate = root / cfg['runs_dir'] / old['run_id']
+            if (candidate / 'corpus.jsonl').exists():
+                with exclusive(candidate / '.pipeline.lock'):
+                    parent_snapshot = read_json(candidate / 'snapshot.json')
+                    if old['fingerprint'] == key and parent_snapshot.get('policy_version') in (None, POLICY_VERSION):
+                        # In particular, do not revert a reopened child to its original run.
+                        return status(root)
+                    parent_state = load_state(candidate)
+                    parent_run = candidate.name
+        # A new import is a new immutable branch, including when returning to older inputs.
+        run = root / cfg['runs_dir'] / (key[:8] + '-' + uuid.uuid4().hex[:8])
+        snapshot['policy_version'] = POLICY_VERSION
         if not (run / 'corpus.jsonl').exists():
             records, automatic, seen = [], {}, {}
             for source in snapshot['files']:
@@ -261,10 +277,57 @@ def ingest(root):
                         seen[normalized] = rid
                     records.append(row)
             # Commit the corpus last, so an interrupted import can be repeated safely.
+            known, report = reuse_records(records, automatic, snapshot, parent_run, parent_state, parent_snapshot)
             write_json(run / 'snapshot.json', snapshot)
-            write_json(run / 'decisions/clean.json', automatic)
+            for stage in STAGES:
+                write_json(run / 'decisions' / (stage + '.json'), known[stage])
+            write_json(run / 'lineage.json', report)
             write_jsonl(run / 'corpus.jsonl', records)
         write_json(root / 'active.json', {'run_id': run.name, 'fingerprint': key})
+    return status(root)
+
+
+def reopen(root, record_id, from_stage, reason):
+    if from_stage not in STAGES or not isinstance(reason, str) or not reason.strip():
+        raise ValueError('返修需要有效的起始阶段和非空 reason。')
+    root = Path(root).resolve()
+    with exclusive(root / '.ingest.lock'):
+        root, cfg, parent = active(root)
+        with exclusive(parent / '.pipeline.lock'):
+            snapshot = read_json(parent / 'snapshot.json')
+            if snapshot.get('policy_version') != POLICY_VERSION:
+                raise ValueError('旧运行缺少当前整理规则版本；可以继续使用，但返修前需增加 curation_revision 并重新整理。')
+            rows, known = load_state(parent)
+            row = next((r for r in rows if r['id'] == record_id), None)
+            if row is None:
+                raise ValueError('当前运行没有这个 record_id。')
+            if known['clean'].get(record_id, {}).get('actor') == 'rule':
+                raise ValueError('自动归属/重复/空白决定不能直接返修，请修正来源配置或材料后 ingest。')
+            prior = STAGES[:STAGES.index(from_stage)]
+            if any(known[s].get(record_id, {}).get('decision') != 'keep' for s in prior):
+                raise ValueError('上游阶段未通过，请从更早阶段返修。')
+            child = parent.parent / (parent.name[:8] + '-' + uuid.uuid4().hex[:8])
+            invalidated = STAGES[STAGES.index(from_stage):]
+            report = {'parent_run_id': parent.name, 'reuse_status': 'explicit_reopen',
+                      'added': 0, 'changed': 0, 'removed': 0, 'unchanged': len(rows),
+                      'reopened_records': 1, 'reused_records': 0, 'reused_decisions': 0,
+                      'repair': {'record_id': record_id, 'from_stage': from_stage, 'reason': reason.strip()}}
+            reused_ids = set()
+            for stage in STAGES:
+                selected = {}
+                for rid, decision in known[stage].items():
+                    if rid == record_id and stage in invalidated:
+                        continue
+                    selected[rid] = copied(decision, rid, parent.name, rid, stage)
+                    reused_ids.add(rid)
+                    report['reused_decisions'] += 1
+                write_json(child / 'decisions' / (stage + '.json'), selected)
+            report['reused_records'] = len(reused_ids)
+            write_json(child / 'snapshot.json', snapshot)
+            write_json(child / 'lineage.json', report)
+            write_jsonl(child / 'corpus.jsonl', rows)
+            state = read_json(root / 'active.json')
+            write_json(root / 'active.json', state | {'run_id': child.name})
     return status(root)
 
 
@@ -445,6 +508,10 @@ def status(root):
         'stages': stages,
         'built': (run / 'bundle/config.json').exists(),
     }
+    if (run / 'lineage.json').exists():
+        result['lineage'] = read_json(run / 'lineage.json')
+    else:
+        result['lineage'] = {'reuse_status': 'legacy_no_policy_metadata'}
     for name in ('smoke_result', 'training_result', 'comparisons', 'failure'):
         result[name] = (run / ('bundle/' + name + '.json')).exists()
     if (run / 'bundle/status.json').exists():

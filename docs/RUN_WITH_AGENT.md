@@ -28,6 +28,8 @@
 ## 2. 导入与逐批处理
 
 执行 `write-like-me ingest --workspace WORKSPACE`，记录当前 run_id。
+先看 status.lineage：未变记录可能已从上一运行复用，不需要重新生成。
+复用不代表这次重新审核，保留其原 actor；新增和待处理批次仍须逐条完成。
 执行 `write-like-me next --workspace WORKSPACE`，读取返回的 JSON 批次：
 
 | stage | 必读提示词 | 必须完成的工作 |
@@ -49,7 +51,11 @@ write-like-me next --workspace WORKSPACE
 
 一直处理到 `ready_to_build`。如果有漏条、改动过的来源、过期批次或无法解释的数字差异，
 修复对应回答后重试；不要删除校验。已经接受的决定不能原地覆盖。
-需要重做清洗时增加 voice.toml 的 `curation_revision`，重新 ingest 到新 run；原文不改。
+单条错误使用 `write-like-me reopen --workspace WORKSPACE --record-id ID --from-stage clean|pair|review --reason "具体问题"`。
+命令中的阶段三选一；从出错的最早阶段开始，后续阶段失效，其他记录保留。
+它会建立派生运行，之后 next/accept/build 均使用新 run；不自动训练，也不覆盖历史。
+若要全部重做，增加 voice.toml 的 `curation_revision` 后 ingest。
+旧版工作区缺规则版本信息，不能假定其审核方式相同，按 DATA.md 的兼容说明处理。
 
 ## 3. 构建训练集
 

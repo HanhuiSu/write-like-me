@@ -60,13 +60,47 @@ ChatGPT 等嵌套树形导出需先转换成一条一记录的格式；Agent 必
 精确配对重复在构建时去重；第一版不宣称做了自动语义去重。
 
 修改材料、来源规则、展示样例、`default_owner`、`input_dir` 或 `curation_revision` 后，
-旧 active 状态会拒绝继续；重新 ingest 创建独立 run，旧文件保留。要修复已接受的错误，
-增加 curation_revision 并重做，不改原文。
+旧 active 状态会拒绝继续；重新 ingest 创建独立 run，旧文件保留。
+
+## 增量整理（0.2.0）
+
+`ingest` 从当前工作区的上一运行复用可确认未变的决定。匹配依赖原文、来源文件、
+说话人/归属、实际匹配的来源规则、默认归属和输入目录；不凭行号或近似文本匹配。
+同一文件插入新条目导致旧记录的索引和 ID 改变时，仍能找到完全一致的记录。
+归属、空白和重复检查重新执行；规则自动排除/待核项不能绕过这些检查。
+新增或改动的材料正常进入 next/accept；没有复用到的条目需要真实 Agent 再处理。
+
+`status.lineage` 显示 added / changed / removed / unchanged、reused_records、
+reused_decisions、reopened_records 及 reuse_status。changed 是同一来源中未匹配条目的
+数量对账，不能推断两句话是同一条历史记录，也不用于授权复用。各阶段 pending 表示待处理数。
+新决定中的 reused_from 保留来源 run、record、stage 和决定 SHA256；实际 actor 与
+user_approved 原样保留，不生成虚假的新审核 receipt。旧运行是追溯依据，请一起保留。
+
+增加 `curation_revision` 强制全部重新整理；整理规则版本不同也不复用。
+修改 examples.json 只重建运行与展示样例，符合条件的配对仍可复用；build 继续拒绝样例重合。
+重复 ingest 保持当前未变运行，包括返修产生的派生运行。
+
+旧版工作区缺少规则版本时：原有状态、训练包仍可使用；跨运行自动复用和单条返修不启用。
+若要进入新整理流程，增加 curation_revision 后重新整理一次，不改写旧记录。
+
+## 单条返修
+
+```bash
+write-like-me reopen --workspace workspaces/my-voice --record-id RECORD_ID --from-stage pair --reason "输入增加了原文没有的理由"
+write-like-me next --workspace workspaces/my-voice
+```
+
+RECORD_ID 来自当前 corpus.jsonl 或批次。reopen 创建新运行并切换 active，不覆盖旧决定、
+训练包或模型。clean 起点重做三个阶段；pair 起点保留清洗、重做配对和复核；review 只重做复核。
+上游必须已经 keep，不能跳过失败阶段；自动归属/重复/空白决定应修正来源后重新 ingest。
+其他记录保留可追溯决定，仍待处理的记录继续待处理。新运行不复制旧 GPU 产物，
+需处理完成、重新 build 并显式训练；返修和新增材料都不会自动启动训练。
 
 GPU 位置（`[execution]`）、模型 profile、`[training]` 参数和批次大小不影响已完成的
 整理结果，修改后继续使用同一个 run。训练参数或 profile 改变后，smoke/train/compare
 会拒绝使用旧训练包，需先重新 build；已产生 GPU 结果的旧训练包会改名为
 `bundle-<旧配置指纹>` 保留，SSH 远端也使用按配置区分的新目录。
+本机 build 与训练/推理共用运行目录中的生命周期锁；忙碌时拒绝重建，目录不会被移动。
 
 ## 训练数据
 

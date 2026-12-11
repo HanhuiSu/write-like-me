@@ -197,8 +197,9 @@ class PipelineTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, '已改变'):
             bundle_config(bundle)
         write_json(self.root / 'examples.json', [{'text': '我觉得先花200块试试看，不行再说。'}])
+        p.ingest(self.root)
         with self.assertRaisesRegex(ValueError, '重合'):
-            self.finish()
+            p.build(self.root)
 
     def test_formats_and_source_mapping(self):
         (self.root / 'input/text.jsonl').unlink()

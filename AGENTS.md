@@ -31,12 +31,18 @@ an Agent-guided rewrite-SFT workflow, not a chatbot conversation dataset builder
 - Checkpoints, source hashes and batch receipts are durable state. On context
   limits, record current status and the exact continuation command.
 - Do not claim cross-Agent/platform verification without actually running it.
+- `ingest` can reuse exact unchanged records; inspect `status.lineage` and retain
+  the original actor. Use `reopen --record-id ID --from-stage STAGE --reason TEXT`
+  for targeted repair; never overwrite an accepted decision or infer approval.
+- If curation policy changes, bump `lineage.POLICY_VERSION`; existing decisions
+  must not be reused under different rules. `curation_revision` requests a full redo.
 
 ## Working on code
 
 CPU core uses Python's standard library; GPU imports stay lazy/in subprocesses.
 Run `PYTHONPATH=src python -m unittest discover -s tests -v` and
 `node --check src/write_like_me/web/app.js` after relevant changes.
+Run `node --test tests/test_web.js` for frontend behavior changes.
 Use a temporary workspace. Never load fixtures into a user's feedback database.
 Run `python scripts/release_check.py` before preparing a public archive.
 Original model/data/application directories outside this repository are read-only

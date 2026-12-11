@@ -24,6 +24,7 @@ def main(argv=None):
         'ingest',
         'next',
         'accept',
+        'reopen',
         'build',
         'status',
         'doctor',
@@ -39,6 +40,10 @@ def main(argv=None):
         if name == 'accept':
             p.add_argument('--batch', required=True, type=Path)
             p.add_argument('--response', required=True, type=Path)
+        if name == 'reopen':
+            p.add_argument('--record-id', required=True)
+            p.add_argument('--from-stage', choices=pipeline.STAGES, required=True)
+            p.add_argument('--reason', required=True)
         if name == 'doctor':
             p.add_argument('--gpu', action='store_true')
         if name == 'train':
@@ -63,6 +68,8 @@ def main(argv=None):
             result = pipeline.next_batch(root)
         elif name == 'accept':
             result = pipeline.accept(root, args.batch, args.response)
+        elif name == 'reopen':
+            result = pipeline.reopen(root, args.record_id, args.from_stage, args.reason)
         elif name == 'doctor':
             cfg = pipeline.config(root)
             result = {
